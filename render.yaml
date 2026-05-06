@@ -1,0 +1,29 @@
+# Render Blueprint — one-click deploy.
+# Usage:
+#   1. Push this repo to GitHub.
+#   2. https://dashboard.render.com -> New -> Blueprint -> select repo.
+#   3. Fill in the secret env vars when prompted (private key, contract addr,
+#      Groq key). They are NOT committed.
+services:
+  - type: web
+    name: genlayer-genie
+    runtime: docker
+    plan: free
+    region: frankfurt   # change to oregon / ohio / singapore as you like
+    healthCheckPath: /api/config
+    envVars:
+      - key: GENLAYER_NETWORK
+        value: studionet
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: GENIE_MAX_ROUNDS
+        value: "10"
+      - key: GENIE_HELPER_TIMEOUT_S
+        value: "120"
+      # --- secrets: set in dashboard, do NOT commit ---
+      - key: GENLAYER_PRIVATE_KEY
+        sync: false
+      - key: GENIE_CONTRACT_ADDRESS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
