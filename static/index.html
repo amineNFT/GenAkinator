@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GenLayer Genie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #07061a;
+      --bg-1: #110a2e;
+      --bg-2: #1d1145;
+      --accent: #b89bff;
+      --accent-strong: #8b5cf6;
+      --accent-glow: rgba(184, 155, 255, 0.35);
+      --gold: #ffd166;
+      --gold-deep: #f59e0b;
+      --text: #f5f2ff;
+      --muted: #a097c9;
+      --muted-soft: #7a719d;
+      --good: #34d399;
+      --bad: #fb7185;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-strong: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(184, 155, 255, 0.35);
+      --shadow-card: 0 30px 80px -20px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg-0);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Animated, layered backdrop */
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+    }
+    body::before {
+      background:
+        radial-gradient(900px 600px at 12% -10%, rgba(139, 92, 246, 0.45), transparent 60%),
+        radial-gradient(800px 700px at 95% 10%, rgba(255, 209, 102, 0.18), transparent 60%),
+        radial-gradient(900px 700px at 50% 110%, rgba(99, 102, 241, 0.45), transparent 60%),
+        linear-gradient(180deg, #07061a 0%, #110a2e 50%, #07061a 100%);
+    }
+    body::after {
+      background-image:
+        radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 28% 70%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1px 1px at 47% 35%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1px 1px at 65% 80%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1px 1px at 82% 18%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 92% 60%, rgba(255,255,255,0.35), transparent);
+      animation: drift 20s linear infinite alternate;
+      opacity: 0.7;
+    }
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(0, -20px, 0); }
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--gold); }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 22px 80px;
+    }
+
+    /* ---- Header ---------------------------------------------------------- */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .lamp {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      background: radial-gradient(circle at 30% 25%, #ffe9a8, var(--gold-deep) 65%);
+      box-shadow:
+        0 0 0 1px rgba(255, 209, 102, 0.4),
+        0 0 30px rgba(255, 209, 102, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50%      { transform: translateY(-4px) rotate(2deg); }
+    }
+    .title-block h1 {
+      font-family: 'Fraunces', 'Inter', serif;
+      font-size: 30px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #d6c4ff 50%, #ffd166 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+      letter-spacing: 0.005em;
+    }
+    .net-pill {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .net-pill::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 10px var(--good);
+    }
+    .net-pill b { color: var(--gold); font-weight: 700; }
+
+    /* ---- Cards ---------------------------------------------------------- */
+    .card {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-card);
+      animation: rise 0.45s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(184,155,255,0.4), transparent 35%, transparent 65%, rgba(255,209,102,0.25));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+              mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-title {
+      font-family: 'Fraunces', serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    /* ---- Category grid -------------------------------------------------- */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .cat-btn {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 18px 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s, background .2s, box-shadow .2s;
+      text-align: left;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      letter-spacing: -0.005em;
+    }
+    .cat-btn::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background: radial-gradient(120px 80px at var(--mx, 50%) var(--my, 50%), rgba(184,155,255,0.18), transparent 60%);
+      opacity: 0;
+      transition: opacity .25s;
+      z-index: -1;
+    }
+    .cat-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-strong);
+      box-shadow: 0 12px 30px -10px rgba(139, 92, 246, 0.4);
+    }
+    .cat-btn:hover::before { opacity: 1; }
+    .cat-btn:active { transform: translateY(0); }
+    .cat-emoji {
+      font-size: 24px;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4));
+    }
+
+    /* ---- Buttons -------------------------------------------------------- */
+    .primary {
+      background: linear-gradient(180deg, #ffe28a 0%, var(--gold) 50%, var(--gold-deep) 100%);
+      color: #1a0f3a;
+      border: none;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      letter-spacing: 0.005em;
+      box-shadow: 0 8px 22px -6px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(255,255,255,0.6);
+      transition: transform .15s, box-shadow .2s;
+    }
+    .primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -8px rgba(245, 158, 11, 0.7), inset 0 1px 0 rgba(255,255,255,0.6); }
+    .primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: border-color .2s, background .2s, color .2s;
+    }
+    .ghost:hover { border-color: var(--accent); color: var(--accent); background: rgba(184,155,255,0.08); }
+
+    /* ---- Game screen ---------------------------------------------------- */
+    .round-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .round-bar #roundLabel { color: var(--gold); }
+    #roundPips {
+      flex: 1;
+      display: flex;
+      gap: 5px;
+    }
+    .round-pip {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      transition: background .35s, box-shadow .35s;
+    }
+    .round-pip.on {
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      box-shadow: 0 0 10px rgba(184,155,255,0.5);
+    }
+
+    .question-wrap {
+      position: relative;
+      padding: 8px 0 24px;
+      min-height: 90px;
+    }
+    .question {
+      font-family: 'Fraunces', serif;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      animation: qfade 0.4s ease both;
+    }
+    @keyframes qfade {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .ans-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .ans-btn {
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 15px;
+      letter-spacing: -0.005em;
+      transition: transform .15s, border-color .2s, background .2s, box-shadow .2s;
+    }
+    .ans-btn:hover {
+      transform: translateY(-1px);
+      background: var(--surface-strong);
+      border-color: var(--border-strong);
+    }
+    .ans-btn.yes { border-color: rgba(52, 211, 153, 0.35); color: #b3f2d7; }
+    .ans-btn.yes:hover { background: rgba(52,211,153,0.1); border-color: var(--good); box-shadow: 0 8px 24px -10px rgba(52,211,153,0.5); }
+    .ans-btn.no { border-color: rgba(251, 113, 133, 0.35); color: #ffc4cc; }
+    .ans-btn.no:hover { background: rgba(251,113,133,0.1); border-color: var(--bad); box-shadow: 0 8px 24px -10px rgba(251,113,133,0.5); }
+    .ans-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    /* ---- History -------------------------------------------------------- */
+    .history {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+    }
+    .history h4 {
+      margin: 0 0 10px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted-soft);
+      font-weight: 700;
+    }
+    #historyList { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; padding-right: 4px; }
+    #historyList::-webkit-scrollbar { width: 6px; }
+    #historyList::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    .qa {
+      font-size: 13px;
+      padding: 8px 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      line-height: 1.45;
+      animation: qfade 0.3s ease both;
+    }
+    .qa b { color: var(--text); font-weight: 600; }
+
+    /* ---- Loading -------------------------------------------------------- */
+    .thinking {
+      display: inline-flex;
+      gap: 12px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(184,155,255,0.08);
+      border: 1px solid rgba(184,155,255,0.18);
+      border-radius: 999px;
+    }
+    .dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .dots span {
+      display: inline-block;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1.2s infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.15s; }
+    .dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes pulse { 0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1); } }
+
+    /* ---- Guess reveal --------------------------------------------------- */
+    .guess {
+      text-align: center;
+      padding: 28px 0 12px;
+    }
+    .guess-orb {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #fff7d6, var(--gold) 50%, var(--gold-deep) 100%);
+      box-shadow:
+        0 0 0 6px rgba(255, 209, 102, 0.12),
+        0 0 50px rgba(255, 209, 102, 0.45),
+        inset 0 2px 0 rgba(255,255,255,0.6);
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      animation: pop 0.6s cubic-bezier(.2,1.6,.4,1) both;
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.6); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .guess .label {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .guess .name {
+      font-family: 'Fraunces', serif;
+      font-size: 44px;
+      font-weight: 900;
+      margin: 14px 0 22px;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 0%, #ffd166 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .guess .name span {
+      font-family: 'Inter', sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--muted) !important;
+      background: none !important;
+      -webkit-text-fill-color: var(--muted) !important;
+      letter-spacing: 0.04em;
+    }
+
+    /* ---- Errors --------------------------------------------------------- */
+    .err {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(251, 113, 133, 0.08);
+      border: 1px solid rgba(251, 113, 133, 0.3);
+      color: #ffc4cc;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .err code { background: rgba(0,0,0,0.3); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+
+    /* ---- Footer --------------------------------------------------------- */
+    .footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted-soft);
+      letter-spacing: 0.005em;
+    }
+    .footer a { font-weight: 600; }
+
+    .end-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 520px) {
+      .wrap { padding: 28px 16px 60px; }
+      header { gap: 12px; }
+      .lamp { width: 48px; height: 48px; font-size: 26px; }
+      .title-block h1 { font-size: 24px; }
+      .net-pill { display: none; }
+      .card { padding: 22px; border-radius: 20px; }
+      .question { font-size: 24px; }
+      .guess .name { font-size: 34px; }
+      .cat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="lamp">🪔</div>
+      <div class="title-block">
+        <h1>GenLayer Genie</h1>
+        <div class="sub">An AI Akinator with on-chain consensus for the final guess.</div>
+      </div>
+      <div class="net-pill"><b id="netName">studionet</b></div>
+    </header>
+
+    <!-- Category screen -->
+    <div id="screenStart" class="card panel">
+      <div class="card-title">Think of something specific.</div>
+      <div class="card-sub">Pick a category — the Genie will ask up to 10 yes/no questions, then submit its final guess to GenLayer's validator committee for consensus.</div>
+      <div class="cat-grid">
+        <button class="cat-btn" data-cat="person"><span class="cat-emoji">🧑</span> Real or fictional person</button>
+        <button class="cat-btn" data-cat="animal"><span class="cat-emoji">🐾</span> Animal</button>
+        <button class="cat-btn" data-cat="object"><span class="cat-emoji">📦</span> Everyday object</button>
+        <button class="cat-btn" data-cat="place"><span class="cat-emoji">🗺️</span> Place</button>
+        <button class="cat-btn" data-cat="movie"><span class="cat-emoji">🎬</span> Movie</button>
+        <button class="cat-btn" data-cat="food"><span class="cat-emoji">🍔</span> Food</button>
+      </div>
+      <div id="startErr" class="err" style="display:none"></div>
+    </div>
+
+    <!-- Game screen -->
+    <div id="screenGame" class="card panel" style="display:none">
+      <div class="round-bar">
+        <span id="roundLabel">Round 1 / 10</span>
+        <div id="roundPips"></div>
+        <button class="ghost" id="newGameBtn">New game</button>
+      </div>
+      <div class="question-wrap">
+        <div class="question" id="questionText">…</div>
+      </div>
+      <div class="ans-row">
+        <button class="ans-btn yes" data-ans="yes">Yes</button>
+        <button class="ans-btn no" data-ans="no">No</button>
+        <button class="ans-btn" data-ans="probably">Probably</button>
+        <button class="ans-btn" data-ans="probably not">Probably not</button>
+        <button class="ans-btn" data-ans="unknown" style="grid-column: span 2">I don't know</button>
+      </div>
+      <div id="thinking" class="thinking" style="display:none">
+        <span class="dots"><span></span><span></span><span></span></span>
+        <span id="thinkingText">Genie is thinking…</span>
+      </div>
+      <div id="gameErr" class="err" style="display:none"></div>
+      <div class="history">
+        <h4>History</h4>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- Guess screen -->
+    <div id="screenGuess" class="card panel" style="display:none">
+      <div class="guess">
+        <div class="guess-orb">🔮</div>
+        <div class="label">The Genie believes you are thinking of</div>
+        <div class="name" id="guessName">?</div>
+        <div class="end-actions">
+          <button class="primary" id="guessRight">Yes — that's it!</button>
+          <button class="ghost" id="guessWrong">No, wrong</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End screen -->
+    <div id="screenEnd" class="card panel" style="display:none">
+      <div class="guess">
+        <div class="guess-orb" id="endOrb">✨</div>
+        <div class="label" id="endLabel"></div>
+        <div class="name" id="endName"></div>
+        <div class="end-actions">
+          <button class="primary" id="playAgain">Play again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Powered by <a href="https://genlayer.com" target="_blank" rel="noopener">GenLayer</a> &middot;
+      final guess agreed on by a committee of validator LLMs.
+    </div>
+  </div>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+const screens = {
+  start: $("#screenStart"),
+  game: $("#screenGame"),
+  guess: $("#screenGuess"),
+  end: $("#screenEnd"),
+};
+function show(name) {
+  for (const [k, el] of Object.entries(screens)) el.style.display = (k === name) ? "" : "none";
+}
+
+// Client-side game state. Q&A history lives here during the Groq loop and is
+// only sent on chain at the very end via /api/final-guess.
+let state = {
+  gameId: null,
+  category: null,
+  history: [],   // [{q, a}]
+  current: null, // current question text
+  maxRounds: 10,
+};
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    method: opts.method || "GET",
+    headers: { "Content-Type": "application/json" },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  return res.json();
+}
+
+async function loadConfig() {
+  const cfg = await api("/api/config");
+  $("#netName").textContent = cfg.network || "studionet";
+  if (cfg.max_rounds) state.maxRounds = cfg.max_rounds;
+  if (!cfg.configured) {
+    $("#startErr").style.display = "";
+    $("#startErr").innerHTML =
+      "Server is not configured. Set <code>GENLAYER_PRIVATE_KEY</code>, " +
+      "<code>GENIE_CONTRACT_ADDRESS</code>, and <code>GROQ_API_KEY</code> in " +
+      "<code>.env</code> and restart.";
+  }
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+function renderHistory() {
+  const list = $("#historyList");
+  list.innerHTML = "";
+  state.history.forEach((h, i) => {
+    const div = document.createElement("div");
+    div.className = "qa";
+    div.innerHTML = `<b>Q${i + 1}.</b> ${escapeHtml(h.q)} &nbsp;→&nbsp; <b>${escapeHtml(h.a)}</b>`;
+    list.appendChild(div);
+  });
+}
+
+function renderRoundBar() {
+  const round = state.history.length + 1;
+  const max = state.maxRounds;
+  $("#roundLabel").textContent = `Round ${Math.min(round, max)} / ${max}`;
+  const pips = $("#roundPips");
+  pips.innerHTML = "";
+  for (let i = 0; i < max; i++) {
+    const dot = document.createElement("div");
+    dot.className = "round-pip" + (i < state.history.length ? " on" : "");
+    pips.appendChild(dot);
+  }
+}
+
+function setBusy(b, label) {
+  $("#thinking").style.display = b ? "" : "none";
+  if (label) $("#thinkingText").textContent = label;
+  document.querySelectorAll(".ans-btn").forEach(el => {
+    el.disabled = b;
+    el.style.opacity = b ? 0.4 : 1;
+  });
+}
+
+function showQuestion(text) {
+  state.current = text;
+  $("#questionText").textContent = text;
+  renderRoundBar();
+  show("game");
+}
+
+async function startGame(category) {
+  state = { gameId: null, category, history: [], current: null, maxRounds: state.maxRounds };
+  $("#startErr").style.display = "none";
+  $("#gameErr").style.display = "none";
+  $("#historyList").innerHTML = "";
+  show("game");
+  setBusy(true, "Genie is thinking of an opening question…");
+  try {
+    const data = await api("/api/start", { method: "POST", body: { category } });
+    if (data.error) {
+      $("#gameErr").style.display = "";
+      $("#gameErr").textContent = data.error + (data.detail ? ` — ${data.detail}` : "");
+      return;
+    }
+    state.gameId = data.game_id;
+    state.maxRounds = data.max_rounds || state.maxRounds;
+    if (data.action === "ask" && data.current) {
+      showQuestion(data.current);
+    } else {
+      // Unexpected: skip to handoff.
+      await handoffToGenLayer();
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function answer(a) {
+  if (!state.current) return;
+  // Record the answer locally.
+  state.history.push({ q: state.current, a });
+  renderHistory();
+  renderRoundBar();
+  state.current = null;
+  $("#questionText").textContent = "…";
+
+  setBusy(true, "Genie is choosing the next question…");
+  try {
+    const data = await api("/api/groq/next", {
+      method: "POST",
+      body: { category: state.category, history: state.history },
+    });
+    if (data.error) {
+      $("#gameErr").style.display = "";
+      $("#gameErr").textContent = data.error + (data.detail ? ` — ${data.detail}` : "");
+      return;
+    }
+    if (data.action === "ask" && data.current) {
+      showQuestion(data.current);
+    } else {
+      // Handoff: time for the on-chain consensus.
+      await handoffToGenLayer();
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function handoffToGenLayer() {
+  setBusy(true, "Submitting on chain — validators are reaching consensus…");
+  $("#questionText").textContent = "Asking the GenLayer validators…";
+  try {
+    const data = await api("/api/final-guess", {
+      method: "POST",
+      body: {
+        game_id: state.gameId,
+        category: state.category,
+        history: state.history,
+      },
+    });
+    if (data.error) {
+      $("#gameErr").style.display = "";
+      $("#gameErr").textContent = data.error;
+      show("game");
+      return;
+    }
+    if (data.status === "pending") {
+      $("#gameErr").style.display = "";
+      $("#gameErr").textContent =
+        "On-chain transaction is still propagating. Try again in a moment.";
+      show("game");
+      return;
+    }
+    const s = data.state;
+    if (s && s.guess) {
+      $("#guessName").textContent = s.guess;
+      const conf = (typeof s.confidence === "number") ? ` (${s.confidence}% confident)` : "";
+      $("#guessName").innerHTML = `${escapeHtml(s.guess)}<span style="font-size:14px; color:var(--muted); display:block; margin-top:6px; font-weight:500">${conf}</span>`;
+      show("guess");
+    } else {
+      $("#gameErr").style.display = "";
+      $("#gameErr").textContent = "Genie did not return a guess. Try a new game.";
+      show("game");
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function confirm(correct) {
+  if (!state.gameId) return;
+  $("#endOrb").textContent = correct ? "🎉" : "🥲";
+  $("#endLabel").textContent = correct ? "The Genie wins" : "You stumped the Genie";
+  $("#endName").textContent = correct ? ($("#guessName").textContent || "") : "Better luck next time";
+  show("end");
+  // Fire-and-forget: record the outcome on chain. We don't block the UI.
+  api("/api/confirm", {
+    method: "POST",
+    body: { game_id: state.gameId, correct },
+  }).catch(() => {});
+}
+
+function newGame() {
+  state = { gameId: null, category: null, history: [], current: null, maxRounds: state.maxRounds };
+  $("#historyList").innerHTML = "";
+  show("start");
+}
+
+// wire UI
+document.querySelectorAll(".cat-btn").forEach(btn => {
+  btn.addEventListener("click", () => startGame(btn.dataset.cat));
+});
+document.querySelectorAll(".ans-btn").forEach(btn => {
+  btn.addEventListener("click", () => answer(btn.dataset.ans));
+});
+$("#newGameBtn").addEventListener("click", newGame);
+$("#guessRight").addEventListener("click", () => confirm(true));
+$("#guessWrong").addEventListener("click", () => confirm(false));
+$("#playAgain").addEventListener("click", newGame);
+
+loadConfig();
+show("start");
+</script>
+</body>
+</html>

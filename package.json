@@ -1,0 +1,18 @@
+{
+  "name": "genlayer-genie",
+  "version": "0.1.0",
+  "description": "Akinator-style game where the genie is a multi-validator AI consensus on GenLayer",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "deploy": "node scripts/gl_deploy.mjs",
+    "play": "node scripts/gl_play.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "genlayer-js": "^1.2.0"
+  }
+}
