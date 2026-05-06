@@ -136,7 +136,7 @@ def _format_history(history: list[dict]) -> str:
 
 @app.get("/")
 def index():
-    return send_from_directory(app.static_folder, "index.html")
+    return app.send_static_file("index.html")
 
 
 @app.get("/api/config")
